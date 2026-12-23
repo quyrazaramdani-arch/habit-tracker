@@ -13,21 +13,17 @@ const KUNCI_DATA = "habit-tracker:data";
 // Daftar emoji yang bisa dipilih saat menambah kebiasaan
 const DAFTAR_EMOJI = ["💧", "📖", "🏃", "🧘", "💊", "🌙", "✏️", "💪", "🥗", "🙏"];
 
-// Daftar warna yang bisa dipilih untuk kartu kebiasaan
-const DAFTAR_WARNA = ["#6366f1", "#10b981", "#f59e0b", "#ef4444", "#ec4899", "#06b6d4"];
-
 // Nama singkat hari, urut Min-Sab (dipakai di grid 7 hari)
 const HARI_SINGKAT = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
 
 /* ------------------- 2. STATE (DATA APLIKASI) ------------------- */
 
 // Wadah semua kebiasaan. Bentuk tiap kebiasaan:
-// { id, nama, emoji, warna, ceklis: { "2026-12-23": true, ... } }
+// { id, nama, emoji, ceklis: { "2026-12-23": true, ... } }
 let daftarHabit = muatData();
 
-// Emoji & warna yang sedang dipilih di form (nilai awal default)
+// Emoji yang sedang dipilih di form (nilai awal default)
 let emojiDipilih = DAFTAR_EMOJI[0];
-let warnaDipilih = DAFTAR_WARNA[0];
 
 /* ------------------- 3. HELPER (FUNGSI BANTU) ------------------- */
 
@@ -78,7 +74,7 @@ function hitungStreak(habit) {
 }
 
 // Ambil 7 tanggal terakhir (dari 6 hari lalu sampai hari ini)
-// Hasilnya array berisi objek { kunci: "2026-12-23", tanggal: Date }
+// Hasilnya array berisi objek { kunci, tanggal, adalahHariIni }
 function tujuhHariTerakhir() {
   const hasil = [];
   for (let i = 6; i >= 0; i--) {
@@ -97,7 +93,7 @@ function escapeHTML(teks) {
   return wadah.innerHTML;
 }
 
-/* ------------------- 4. FORM: EMOJI & WARNA ------------------- */
+/* ------------------- 4. FORM: EMOJI ------------------- */
 
 // Bangun tombol-tombol emoji di form
 function bangunPilihEmoji() {
@@ -112,26 +108,6 @@ function bangunPilihEmoji() {
     tombol.addEventListener("click", () => {
       emojiDipilih = emoji;
       // Bersihkan sorotan lama, sorot tombol yang baru dipilih
-      wadah.querySelectorAll(".dipilih").forEach((t) => t.classList.remove("dipilih"));
-      tombol.classList.add("dipilih");
-    });
-    wadah.appendChild(tombol);
-  });
-}
-
-// Bangun tombol-tombol warna di form (logika sama seperti emoji)
-function bangunPilihWarna() {
-  const wadah = document.getElementById("pilih-warna");
-  wadah.innerHTML = "";
-  DAFTAR_WARNA.forEach((warna) => {
-    const tombol = document.createElement("button");
-    tombol.type = "button";
-    tombol.className = "tombol-warna";
-    tombol.style.background = warna;
-    tombol.title = warna;
-    if (warna === warnaDipilih) tombol.classList.add("dipilih");
-    tombol.addEventListener("click", () => {
-      warnaDipilih = warna;
       wadah.querySelectorAll(".dipilih").forEach((t) => t.classList.remove("dipilih"));
       tombol.classList.add("dipilih");
     });
@@ -156,7 +132,6 @@ function handleSubmit(event) {
     id: Date.now() + "-" + Math.random().toString(36).slice(2, 8), // id unik sederhana
     nama: nama,
     emoji: emojiDipilih,
-    warna: warnaDipilih,
     ceklis: {}, // belum ada hari yang dicentang
   };
   daftarHabit.push(habitBaru);
@@ -219,7 +194,6 @@ function render() {
   daftarHabit.forEach((habit) => {
     const kartu = document.createElement("div");
     kartu.className = "kartu-habit";
-    kartu.style.setProperty("--warna-habit", habit.warna); // warna aksen kartu
 
     const streak = hitungStreak(habit);
 
@@ -238,10 +212,15 @@ function render() {
     atas.appendChild(tombolHapus);
     kartu.appendChild(atas);
 
-    // --- Label streak ---
+    // --- Label streak (pink kalau ada streak, abu-abu kalau belum) ---
     const labelStreak = document.createElement("div");
     labelStreak.className = "streak";
-    labelStreak.textContent = streak > 0 ? `🔥 Streak: ${streak} hari berturut-turut` : "Belum ada streak — mulai hari ini!";
+    if (streak > 0) {
+      labelStreak.textContent = `${streak} hari berturut-turut`;
+    } else {
+      labelStreak.textContent = "Belum ada streak, mulai hari ini";
+      labelStreak.classList.add("netral");
+    }
     kartu.appendChild(labelStreak);
 
     // --- Centang hari ini ---
@@ -256,7 +235,7 @@ function render() {
 
     const teksCeklis = document.createElement("span");
     teksCeklis.className = "teks-ceklis";
-    teksCeklis.textContent = "Sudah dikerjakan hari ini?";
+    teksCeklis.textContent = "Sudah dikerjakan hari ini";
 
     barisCeklis.appendChild(kotak);
     barisCeklis.appendChild(teksCeklis);
@@ -296,9 +275,8 @@ function render() {
 
 /* ------------------- 8. MULAI APLIKASI ------------------- */
 
-// Pasang "pendengar" event form, bangun pilihan emoji/warna,
+// Pasang "pendengar" event form, bangun pilihan emoji,
 // lalu gambar isi halaman pertama kali.
 document.getElementById("form-habit").addEventListener("submit", handleSubmit);
 bangunPilihEmoji();
-bangunPilihWarna();
 render();

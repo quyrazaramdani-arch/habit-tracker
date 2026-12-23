@@ -1,21 +1,26 @@
 /* ============================================================
    HABIT TRACKER — STYLE.CSS
-   Semua style pakai CSS murni, tanpa framework apa pun.
-   Warna utama diatur lewat "variabel CSS" di :root supaya
-   gampang diganti di satu tempat saja.
+   CSS murni, tanpa framework.
+
+   Palet warna (sengaja cuma 3):
+   - putih      : dasar halaman & kartu, elemen dominan
+   - biru cerah : aksi utama (tombol, centang, hari terisi)
+   - pink cerah : aksen (streak, detail kecil)
+   Tidak ada gradasi, glow, atau efek berlebihan — tampilan
+   dijaga bersih dan tenang.
    ============================================================ */
 
 /* Variabel warna & ukuran yang dipakai di seluruh halaman */
 :root {
-  --latar: #f4f5fb;          /* warna latar halaman */
-  --kartu: #ffffff;          /* warna kartu */
-  --teks: #1f2430;           /* warna teks utama */
-  --teks-lembut: #6b7280;    /* warna teks sekunder */
-  --utama: #6366f1;          /* warna tombol & aksen */
-  --utama-tua: #4f46e5;      /* warna tombol saat disentuh */
-  --bahaya: #ef4444;         /* warna tombol hapus */
-  --garis: #e5e7eb;          /* warna garis pemisah */
-  --sudut: 14px;             /* kelengkungan sudut kartu */
+  --putih: #ffffff;        /* latar halaman & kartu */
+  --biru: #0a6cff;         /* aksi utama */
+  --biru-tua: #0752c4;     /* hover tombol utama */
+  --biru-lembut: #eaf2ff;  /* latar biru yang sangat tipis */
+  --pink: #ff3d8b;         /* aksen: streak, highlight */
+  --teks: #16181d;         /* teks utama */
+  --teks-lembut: #6b7280;  /* teks sekunder */
+  --garis: #e6e8ec;        /* garis pemisah tipis */
+  --radius: 12px;          /* kelengkungan sudut standar */
 }
 
 /* Reset sederhana: hilangkan jarak bawaan browser */
@@ -27,155 +32,164 @@
 
 body {
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  background: var(--latar);
+  background: var(--putih);
   color: var(--teks);
-  line-height: 1.5;
-  padding: 16px;
+  line-height: 1.55;
+  padding: 20px 16px;
+  -webkit-font-smoothing: antialiased; /* huruf lebih halus di layar retina */
 }
 
 /* Kontainer utama: batasi lebar agar nyaman dibaca di desktop */
 .kontainer {
-  max-width: 560px;
+  max-width: 600px;
   margin: 0 auto;
 }
 
 /* ===== BAGIAN ATAS ===== */
 .kepala {
-  text-align: center;
-  margin: 16px 0 24px;
+  margin: 24px 0 32px;
 }
 
 .kepala h1 {
-  font-size: 1.8rem;
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.02em; /* judul sedikit rapat = kesan modern */
 }
 
 .subjudul {
   color: var(--teks-lembut);
-  font-size: 0.95rem;
   margin-top: 4px;
+  font-size: 0.95rem;
 }
 
-/* ===== KARTU ===== */
-.kartu {
-  background: var(--kartu);
-  border-radius: var(--sudut);
+/* ===== BLOK / KARTU =====
+   Kartu dibuat sangat tenang: latar putih, garis tipis,
+   tanpa bayangan mencolok. */
+.blok {
+  background: var(--putih);
+  border: 1px solid var(--garis);
+  border-radius: var(--radius);
   padding: 20px;
   margin-bottom: 16px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
 }
 
-.kartu h2 {
-  font-size: 1.1rem;
-  margin-bottom: 12px;
+.blok h2 {
+  font-size: 1rem;
+  font-weight: 700;
+  margin-bottom: 14px;
 }
 
 /* ===== FORM ===== */
 label {
   display: block;
-  font-size: 0.85rem;
+  font-size: 0.8rem;
   font-weight: 600;
-  margin: 12px 0 6px;
+  margin: 14px 0 6px;
   color: var(--teks-lembut);
 }
 
 input[type="text"] {
   width: 100%;
-  padding: 10px 12px;
+  padding: 11px 12px;
   border: 1px solid var(--garis);
   border-radius: 10px;
-  font-size: 1rem;
+  font-size: 0.95rem;
   outline: none;
+  background: var(--putih);
 }
 
-/* Efek saat kolom input sedang aktif (dipilih) */
+/* Efek saat kolom input sedang aktif: garis biru + ring tipis */
 input[type="text"]:focus {
-  border-color: var(--utama);
-  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+  border-color: var(--biru);
+  box-shadow: 0 0 0 3px var(--biru-lembut);
 }
 
-/* Baris tombol pilihan emoji / warna */
+/* Baris tombol pilihan emoji */
 .baris-pilihan {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
 
-/* Tombol kecil pilih emoji */
 .tombol-emoji {
-  font-size: 1.2rem;
+  font-size: 1.1rem;
   padding: 6px 10px;
   border: 1px solid var(--garis);
   border-radius: 10px;
-  background: var(--kartu);
+  background: var(--putih);
   cursor: pointer;
 }
 
-/* Tombol kecil pilih warna: kotak bundar berwarna */
-.tombol-warna {
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  border: 2px solid transparent;
-  cursor: pointer;
-}
-
-/* Sorotan untuk pilihan yang sedang aktif */
-.tombol-emoji.dipilih,
-.tombol-warna.dipilih {
-  border-color: var(--utama);
-  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25);
+/* Sorotan untuk emoji yang sedang dipilih */
+.tombol-emoji.dipilih {
+  border-color: var(--biru);
+  background: var(--biru-lembut);
 }
 
 /* ===== TOMBOL ===== */
 .tombol {
   border: none;
   border-radius: 10px;
-  padding: 10px 16px;
-  font-size: 0.95rem;
+  padding: 11px 16px;
+  font-size: 0.9rem;
   font-weight: 600;
   cursor: pointer;
+  font-family: inherit;
 }
 
+/* Tombol aksi utama: biru penuh */
 .tombol.utama {
   width: 100%;
-  margin-top: 16px;
-  background: var(--utama);
-  color: #fff;
+  margin-top: 18px;
+  background: var(--biru);
+  color: var(--putih);
 }
 
 .tombol.utama:hover {
-  background: var(--utama-tua);
+  background: var(--biru-tua);
 }
 
+/* Tombol hapus: tenang (garis tipis), berubah pink saat hover */
 .tombol.hapus {
   background: transparent;
-  color: var(--bahaya);
+  color: var(--teks-lembut);
   border: 1px solid var(--garis);
   padding: 6px 12px;
 }
 
 .tombol.hapus:hover {
-  border-color: var(--bahaya);
+  border-color: var(--pink);
+  color: var(--pink);
 }
 
 /* ===== KARTU KEBIASAAN ===== */
 .kartu-habit {
   border: 1px solid var(--garis);
-  border-left: 5px solid var(--utama); /* garis warna kiri = warna kebiasaan */
-  border-radius: 12px;
-  padding: 14px;
+  border-radius: var(--radius);
+  padding: 16px;
   margin-bottom: 12px;
 }
 
-/* Bagian atas kartu: emoji + nama + tombol hapus */
+/* Garis aksen tipis di kiri kartu, warnanya biru */
+.kartu-habit::before {
+  content: "";
+  display: block;
+  width: 28px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--biru);
+  margin-bottom: 12px;
+}
+
+/* Bagian atas kartu: emoji, nama, tombol hapus */
 .habit-atas {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
 }
 
 .habit-atas .emoji {
-  font-size: 1.4rem;
+  font-size: 1.2rem;
 }
 
 .habit-atas .nama {
@@ -183,11 +197,17 @@ input[type="text"]:focus {
   flex: 1; /* dorong tombol hapus ke kanan */
 }
 
-/* Label streak (rentetan hari) */
+/* Label streak: satu-satunya elemen pink di kartu */
 .streak {
   font-size: 0.85rem;
+  color: var(--pink);
+  font-weight: 600;
+  margin-top: 10px;
+}
+
+.streak.netral {
   color: var(--teks-lembut);
-  margin-top: 8px;
+  font-weight: 400;
 }
 
 /* Baris centang hari ini */
@@ -195,26 +215,26 @@ input[type="text"]:focus {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-top: 10px;
+  margin-top: 12px;
 }
 
 /* Kotak centang custom agar terlihat besar & jelas */
 .ceklis {
-  width: 26px;
-  height: 26px;
+  width: 24px;
+  height: 24px;
   cursor: pointer;
-  accent-color: var(--utama);
+  accent-color: var(--biru);
 }
 
 .baris-ceklis .teks-ceklis {
-  font-size: 0.95rem;
+  font-size: 0.9rem;
 }
 
 /* ===== GRID 7 HARI TERAKHIR ===== */
 .grid-hari {
   display: flex;
   gap: 6px;
-  margin-top: 12px;
+  margin-top: 14px;
 }
 
 /* Satu kotak hari (bisa diklik) */
@@ -223,38 +243,39 @@ input[type="text"]:focus {
   aspect-ratio: 1 / 1;          /* kotak selalu persegi */
   border-radius: 8px;
   border: 1px solid var(--garis);
-  background: var(--kartu);
+  background: var(--putih);
   cursor: pointer;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  font-size: 0.65rem;
+  font-size: 0.6rem;
   color: var(--teks-lembut);
   padding: 2px;
+  font-family: inherit;
 }
 
 .kotak-hari .angka {
-  font-size: 0.85rem;
+  font-size: 0.8rem;
   font-weight: 600;
   color: var(--teks);
 }
 
-/* Kotak hari yang sudah dicentang: beri warna kebiasaan */
+/* Kotak hari yang sudah dicentang: biru penuh */
 .kotak-hari.terisi {
-  background: var(--warna-habit, var(--utama));
-  border-color: transparent;
+  background: var(--biru);
+  border-color: var(--biru);
 }
 
 .kotak-hari.terisi .angka,
 .kotak-hari.terisi .huruf {
-  color: #fff;
+  color: var(--putih);
 }
 
-/* Kotak "hari ini" diberi garis tebal agar mudah dikenali */
+/* Kotak "hari ini" diberi garis biru agar mudah dikenali */
 .kotak-hari.hari-ini {
-  border-color: var(--teks);
-  border-width: 2px;
+  border-color: var(--biru);
+  border-width: 1.5px;
 }
 
 /* ===== PESAN KOSONG ===== */
@@ -262,12 +283,13 @@ input[type="text"]:focus {
   text-align: center;
   color: var(--teks-lembut);
   padding: 16px 0;
+  font-size: 0.9rem;
 }
 
 .petunjuk {
   font-size: 0.85rem;
   color: var(--teks-lembut);
-  margin-bottom: 12px;
+  margin-bottom: 14px;
 }
 
 /* ===== FOOTER ===== */

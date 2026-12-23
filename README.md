@@ -1,19 +1,21 @@
-# 🔥 Habit Tracker — Pelacak Kebiasaan
+# Habit Tracker — Pelacak Kebiasaan
 
 Web app sederhana untuk melacak kebiasaan harian (habit tracking). Dibuat dengan **HTML, CSS, dan JavaScript murni** — tanpa framework, tanpa library eksternal, jadi ringan dan tetap jalan walau offline.
 
 > Proyek ke-2 latihan vibe coding. Proyek pertama: [catatan-transaksi](https://github.com/quyrazaramdani-arch/catatan-transaksi).
 
-## ✨ Fitur
+## Fitur
 
-- **Tambah kebiasaan** — isi nama, pilih emoji dan warna (opsional, ada pilihan default).
+- **Tambah kebiasaan** — isi nama, pilih emoji (opsional).
 - **Checklist harian** — centang kotak "sudah dikerjakan hari ini" di tiap kebiasaan.
-- **Streak otomatis** — hitungan berapa hari berturut-turut kebiasaan dicentang (🔥).
+- **Streak otomatis** — hitungan berapa hari berturut-turut kebiasaan dicentang.
 - **Riwayat 7 hari** — grid kotak 7 hari terakhir per kebiasaan; kotaknya bisa diklik untuk mengubah catatan hari-hari lalu.
 - **Hapus dengan konfirmasi** — kebiasaan tidak langsung hilang, ada dialog konfirmasi dulu.
 - **Data di localStorage** — semuanya tersimpan di browser sendiri, tidak dikirim ke server mana pun.
 
-## 🚀 Cara Menjalankan
+Desain memakai palet tiga warna: putih sebagai dasar, biru cerah untuk aksi utama, dan pink cerah sebagai aksen.
+
+## Cara Menjalankan
 
 Paling gampang: buka langsung halaman live di **https://quyrazaramdani-arch.github.io/habit-tracker/**
 
@@ -28,7 +30,7 @@ Kalau mau menjalankan di komputer sendiri:
 
 Data yang kamu masukkan tersimpan di browser yang dipakai. Kalau ganti browser atau hapus data browser, datanya ikut hilang.
 
-## ☁️ Cara Deploy (GitHub Pages)
+## Cara Deploy (GitHub Pages)
 
 Repo ini ter-deploy otomatis ke GitHub Pages setiap ada commit baru di branch `main`, memakai GitHub Actions (file: `.github/workflows/pages.yml`).
 
@@ -38,7 +40,7 @@ Kalau ingin menyalin pola ini ke repo lain:
 2. Aktifkan Pages sekali saja: **Settings → Pages → Build and deployment → Source: GitHub Actions** (langkah ini hanya bisa dilakukan pemilik repo).
 3. Selesai — setiap push ke `main` akan otomatis membangun dan men-deploy situs dalam 1–2 menit.
 
-## 🗂️ Struktur Proyek
+## Struktur Proyek
 
 ```
 habit-tracker/
@@ -50,6 +52,6 @@ habit-tracker/
         └── pages.yml           → deploy otomatis ke GitHub Pages
 ```
 
-## 📄 Lisensi
+## Lisensi
 
 Bebas dipakai dan dimodifikasi untuk belajar.
