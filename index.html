@@ -2,64 +2,117 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <!-- Supaya tampilan pas di layar HP -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Habit Tracker</title>
-  <link rel="stylesheet" href="style.css" />
+  <meta name="theme-color" content="#ffffff" />
+  <meta name="description" content="Planner kebiasaan harian dengan daftar tugas, streak, dan grafik mingguan." />
+  <title>Habit Planner</title>
+  <link rel="stylesheet" href="style.css?v=3" />
 </head>
 <body>
-  <main class="kontainer">
-    <!-- ===== BAGIAN ATAS: JUDUL ===== -->
-    <header class="kepala">
-      <h1>Habit Tracker</h1>
-      <p class="subjudul">Bangun kebiasaan baik, satu hari satu centang.</p>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#atas" aria-label="Habit Planner, ke halaman atas">
+        <span class="brand-mark" aria-hidden="true">HP</span>
+        <span>HABIT PLANNER</span>
+      </a>
+      <p id="tanggal-header" class="topbar-date"></p>
     </header>
 
-    <!-- ===== FORM TAMBAH KEBIASAAN ===== -->
-    <section class="blok">
-      <h2>Tambah kebiasaan</h2>
-
-      <form id="form-habit">
-        <!-- Input nama kebiasaan (wajib diisi) -->
-        <label for="input-nama">Nama kebiasaan</label>
-        <input
-          id="input-nama"
-          type="text"
-          placeholder="Contoh: Minum 8 gelas air"
-          maxlength="50"
-          autocomplete="off"
-          required
-        />
-
-        <!-- Pilihan emoji (opsional): tombol kecil, klik untuk pilih -->
-        <label>Emoji (opsional)</label>
-        <div id="pilih-emoji" class="baris-pilihan">
-          <!-- Tombol emoji dibuat otomatis oleh script.js -->
+    <main id="atas">
+      <section class="intro" aria-labelledby="judul-halaman">
+        <div>
+          <p class="eyebrow">RUTINITAS, SELANGKAH DEMI SELANGKAH</p>
+          <h1 id="judul-halaman">Rencana hari ini</h1>
+          <p id="tanggal-hari-ini" class="intro-date"></p>
         </div>
+        <div class="completion-summary" aria-live="polite">
+          <span id="persen-hari-ini" class="completion-number">0%</span>
+          <span class="completion-caption">selesai hari ini</span>
+        </div>
+      </section>
 
-        <button type="submit" class="tombol utama">Simpan kebiasaan</button>
-      </form>
-    </section>
+      <section class="stats-grid" aria-label="Ringkasan kebiasaan">
+        <article class="stat-card stat-pink">
+          <span class="stat-label">Selesai hari ini</span>
+          <strong id="stat-selesai" class="stat-value">0/0</strong>
+          <span class="stat-note">rencana dituntaskan</span>
+        </article>
+        <article class="stat-card stat-blue">
+          <span class="stat-label">Kebiasaan aktif</span>
+          <strong id="stat-total" class="stat-value">0</strong>
+          <span class="stat-note">di dalam daftar</span>
+        </article>
+        <article class="stat-card stat-neutral">
+          <span class="stat-label">Streak terpanjang</span>
+          <strong id="stat-streak" class="stat-value">0 hari</strong>
+          <span class="stat-note">hari berturut-turut</span>
+        </article>
+      </section>
 
-    <!-- ===== DAFTAR KEBIASAAN ===== -->
-    <section class="blok">
-      <h2>Kebiasaanku</h2>
-      <p class="petunjuk">Centang hari ini di tiap kartu. Kotak kecil di bawahnya adalah riwayat 7 hari terakhir, bisa diklik untuk mengubah catatan hari lalu.</p>
+      <div class="dashboard-grid">
+        <section class="panel plan-panel" aria-labelledby="judul-rencana">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">CHECKLIST</p>
+              <h2 id="judul-rencana">Daftar rencana</h2>
+            </div>
+            <span id="jumlah-rencana" class="count-pill">0 item</span>
+          </div>
 
-      <!-- Tempat daftar kebiasaan diisi oleh script.js -->
-      <div id="daftar-habit"></div>
+          <div id="progress-track" class="progress-track" role="progressbar" aria-label="Progres rencana hari ini" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <span id="progress-fill" class="progress-fill"></span>
+          </div>
+          <p id="teks-progres" class="progress-caption">Tambahkan kebiasaan untuk mulai menyusun hari.</p>
 
-      <!-- Muncul kalau belum ada kebiasaan sama sekali -->
-      <p id="kosong" class="pesan-kosong" hidden>
-        Belum ada kebiasaan. Tambahkan yang pertama di atas.
-      </p>
-    </section>
+          <div id="daftar-habit" class="task-list"></div>
+          <div id="pesan-kosong" class="empty-state" hidden>
+            <p class="empty-title">Belum ada rencana</p>
+            <p>Tambahkan kebiasaan di panel samping untuk mulai mengisi daftar harianmu.</p>
+          </div>
+        </section>
 
-    <footer class="kaki">
-      <p>Data disimpan di browser kamu (localStorage), tidak dikirim ke mana pun.</p>
+        <aside class="side-column">
+          <section class="panel chart-panel" aria-labelledby="judul-grafik">
+            <div class="panel-heading chart-heading">
+              <div>
+                <p class="eyebrow">KONSISTENSI</p>
+                <h2 id="judul-grafik">Progres mingguan</h2>
+              </div>
+              <span class="chart-range">7 hari</span>
+            </div>
+            <div class="chart-legend" aria-label="Keterangan warna grafik">
+              <span><i class="legend-dot pink-dot"></i>Rencana selesai</span>
+              <span><i class="legend-dot blue-dot"></i>Hari ini</span>
+            </div>
+            <div id="grafik-mingguan" class="weekly-chart" role="img" aria-label="Grafik jumlah kebiasaan yang diselesaikan dalam tujuh hari terakhir"></div>
+            <p id="catatan-grafik" class="chart-note">Jumlah rencana yang selesai setiap hari.</p>
+          </section>
+
+          <section class="panel add-panel" aria-labelledby="judul-tambah">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">RUTINITAS BARU</p>
+                <h2 id="judul-tambah">Tambah kebiasaan</h2>
+              </div>
+            </div>
+            <form id="form-habit">
+              <label for="input-nama">Nama kebiasaan</label>
+              <input id="input-nama" name="nama" type="text" maxlength="50" placeholder="Contoh: Jalan kaki 20 menit" autocomplete="off" required />
+              <label for="input-ikon">Ikon emoji <span class="optional">opsional</span></label>
+              <input id="input-ikon" name="ikon" type="text" maxlength="8" placeholder="Contoh: 📖" autocomplete="off" />
+              <button type="submit" class="button-primary">Tambah ke rencana</button>
+            </form>
+            <p class="privacy-note">Rencanamu tersimpan di browser ini saja.</p>
+          </section>
+        </aside>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <span>Habit Planner</span>
+      <span>Data tersimpan otomatis di perangkat ini</span>
     </footer>
-  </main>
-
-  <script src="script.js"></script>
+  </div>
+  <script src="script.js?v=3"></script>
 </body>
 </html>

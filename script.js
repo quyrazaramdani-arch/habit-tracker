@@ -1,282 +1,226 @@
-/* ============================================================
-   HABIT TRACKER — SCRIPT.JS
-   Seluruh logika aplikasi ada di file ini.
-   Data disimpan di localStorage browser, jadi tetap ada
-   walau halaman ditutup, dan tidak perlu server/internet.
-   ============================================================ */
-
-/* ------------------- 1. KONSTANTA ------------------- */
-
-// Kunci penyimpanan di localStorage (kayak "nama folder" datanya)
+/* Habit Planner: data tetap memakai kunci lama supaya kebiasaan yang sudah disimpan tidak hilang. */
 const KUNCI_DATA = "habit-tracker:data";
-
-// Daftar emoji yang bisa dipilih saat menambah kebiasaan
-const DAFTAR_EMOJI = ["💧", "📖", "🏃", "🧘", "💊", "🌙", "✏️", "💪", "🥗", "🙏"];
-
-// Nama singkat hari, urut Min-Sab (dipakai di grid 7 hari)
-const HARI_SINGKAT = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
-
-/* ------------------- 2. STATE (DATA APLIKASI) ------------------- */
-
-// Wadah semua kebiasaan. Bentuk tiap kebiasaan:
-// { id, nama, emoji, ceklis: { "2026-12-23": true, ... } }
+const NAMA_HARI = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
+const NAMA_HARI_PANJANG = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
 let daftarHabit = muatData();
 
-// Emoji yang sedang dipilih di form (nilai awal default)
-let emojiDipilih = DAFTAR_EMOJI[0];
-
-/* ------------------- 3. HELPER (FUNGSI BANTU) ------------------- */
-
-// Ambil data dari localStorage. Kalau belum ada, kembalikan array kosong.
+// Muat struktur data lama juga: properti emoji dan ceklis tetap dipakai.
 function muatData() {
   try {
-    const teksJson = localStorage.getItem(KUNCI_DATA);
-    return teksJson ? JSON.parse(teksJson) : [];
-  } catch (e) {
-    // Kalau data rusak/invalid, jangan bikin aplikasi mati — mulai dari kosong.
-    console.warn("Data rusak, mulai dari kosong:", e);
+    const data = JSON.parse(localStorage.getItem(KUNCI_DATA) || "[]");
+    if (!Array.isArray(data)) return [];
+    return data.filter((h) => h && typeof h === "object").map((h) => ({
+      id: String(h.id || `${Date.now()}-${Math.random()}`),
+      nama: String(h.nama || "Kebiasaan baru"),
+      emoji: typeof h.emoji === "string" ? h.emoji : "",
+      ceklis: h.ceklis && typeof h.ceklis === "object" ? h.ceklis : {},
+      // Data lama belum punya tanggal pembuatan; kebiasaan lama dianggap sudah ada.
+      dibuatPada: typeof h.dibuatPada === "string" ? h.dibuatPada : "",
+    }));
+  } catch (error) {
+    console.warn("Data kebiasaan tidak terbaca:", error);
     return [];
   }
 }
 
-// Simpan data ke localStorage (JSON.stringify mengubah array jadi teks)
 function simpanData() {
-  localStorage.setItem(KUNCI_DATA, JSON.stringify(daftarHabit));
+  try {
+    localStorage.setItem(KUNCI_DATA, JSON.stringify(daftarHabit));
+  } catch (error) {
+    alert("Data belum berhasil disimpan. Coba kosongkan sedikit ruang penyimpanan browser.");
+    console.error(error);
+  }
 }
 
-// Ubah objek Date jadi string "YYYY-MM-DD" sesuai waktu lokal
-// (bukan UTC, supaya tanggal tidak meleset satu hari di WITA/WIB)
+// Bentuk tanggal lokal sebagai YYYY-MM-DD, tanpa pergeseran zona waktu.
 function kunciTanggal(tanggal) {
-  const y = tanggal.getFullYear();
-  const m = String(tanggal.getMonth() + 1).padStart(2, "0");
-  const d = String(tanggal.getDate()).padStart(2, "0");
-  return `${y}-${m}-${d}`;
+  return `${tanggal.getFullYear()}-${String(tanggal.getMonth() + 1).padStart(2, "0")}-${String(tanggal.getDate()).padStart(2, "0")}`;
 }
 
-// Hitung streak: berapa hari berturut-turut kebiasaan dicentang,
-// dihitung mundur dari hari ini. Kalau hari ini belum dicentang,
-// hitung mundur dari kemarin (jadi streak belum "patah" selagi hari belum selesai).
-function hitungStreak(habit) {
-  let streak = 0;
-  const hari = new Date();
-
-  // Kalau hari ini belum dicentang, mulai hitung dari kemarin
-  if (!habit.ceklis[kunciTanggal(hari)]) {
-    hari.setDate(hari.getDate() - 1);
-  }
-
-  // Mundur hari demi hari selama tanggalnya masih tercentang
-  while (habit.ceklis[kunciTanggal(hari)]) {
-    streak++;
-    hari.setDate(hari.getDate() - 1); // mundur 1 hari
-  }
-  return streak;
+function tanggalDariKunci(kunci) {
+  const [tahun, bulan, hari] = kunci.split("-").map(Number);
+  return new Date(tahun, bulan - 1, hari);
 }
 
-// Ambil 7 tanggal terakhir (dari 6 hari lalu sampai hari ini)
-// Hasilnya array berisi objek { kunci, tanggal, adalahHariIni }
-function tujuhHariTerakhir() {
+function buatRentangMinggu() {
   const hasil = [];
-  for (let i = 6; i >= 0; i--) {
+  for (let mundur = 6; mundur >= 0; mundur--) {
     const tanggal = new Date();
-    tanggal.setDate(tanggal.getDate() - i);
-    hasil.push({ kunci: kunciTanggal(tanggal), tanggal: tanggal, adalahHariIni: i === 0 });
+    tanggal.setDate(tanggal.getDate() - mundur);
+    hasil.push({ tanggal, kunci: kunciTanggal(tanggal), hariIni: mundur === 0 });
   }
   return hasil;
 }
 
-// Pengaman kecil: terjemahkan teks user jadi aman ditampilkan di HTML,
-// supaya nama kebiasaan berisi karakter aneh tidak merusak halaman.
-function escapeHTML(teks) {
-  const wadah = document.createElement("div");
-  wadah.textContent = teks; // browser "menelan" tag HTML kalau pakai textContent
-  return wadah.innerHTML;
-}
-
-/* ------------------- 4. FORM: EMOJI ------------------- */
-
-// Bangun tombol-tombol emoji di form
-function bangunPilihEmoji() {
-  const wadah = document.getElementById("pilih-emoji");
-  wadah.innerHTML = "";
-  DAFTAR_EMOJI.forEach((emoji) => {
-    const tombol = document.createElement("button");
-    tombol.type = "button"; // biar tidak mengirim form
-    tombol.className = "tombol-emoji";
-    tombol.textContent = emoji;
-    if (emoji === emojiDipilih) tombol.classList.add("dipilih");
-    tombol.addEventListener("click", () => {
-      emojiDipilih = emoji;
-      // Bersihkan sorotan lama, sorot tombol yang baru dipilih
-      wadah.querySelectorAll(".dipilih").forEach((t) => t.classList.remove("dipilih"));
-      tombol.classList.add("dipilih");
-    });
-    wadah.appendChild(tombol);
-  });
-}
-
-/* ------------------- 5. TAMBAH & HAPUS KEBIASAAN ------------------- */
-
-// Jalankan saat form di-submit (tombol "Simpan kebiasaan" diklik)
-function handleSubmit(event) {
-  event.preventDefault(); // cegah halaman reload
-
-  const inputNama = document.getElementById("input-nama");
-  const nama = inputNama.value.trim(); // buang spasi kosong di depan/belakang
-
-  // Validasi sederhana: jangan simpan kalau nama kosong
-  if (!nama) return;
-
-  // Buat kebiasaan baru lalu tambahkan ke daftar
-  const habitBaru = {
-    id: Date.now() + "-" + Math.random().toString(36).slice(2, 8), // id unik sederhana
-    nama: nama,
-    emoji: emojiDipilih,
-    ceklis: {}, // belum ada hari yang dicentang
-  };
-  daftarHabit.push(habitBaru);
-
-  simpanData();   // simpan ke localStorage
-  render();       // gambar ulang daftar
-
-  // Rapikan form: kosongkan nama & fokus lagi ke kolom input
-  inputNama.value = "";
-  inputNama.focus();
-}
-
-// Hapus kebiasaan setelah konfirmasi (supaya tidak kehapus nyasar)
-function hapusHabit(id) {
-  const habit = daftarHabit.find((h) => h.id === id);
-  if (!habit) return;
-
-  const yakin = confirm(`Hapus "${habit.nama}" beserta seluruh riwayatnya?`);
-  if (!yakin) return; // batal kalau user tidak setuju
-
-  // Saring daftar: sisakan semua kebiasaan KECUALI yang id-nya cocok
-  daftarHabit = daftarHabit.filter((h) => h.id !== id);
-
-  simpanData();
-  render();
-}
-
-/* ------------------- 6. CENTANG HARI ------------------- */
-
-// Toggle (nyala/matikan) centang pada tanggal tertentu
-function toggleCeklis(id, kunci) {
-  const habit = daftarHabit.find((h) => h.id === id);
-  if (!habit) return;
-
-  if (habit.ceklis[kunci]) {
-    delete habit.ceklis[kunci]; // batalkan centang
-  } else {
-    habit.ceklis[kunci] = true; // beri centang
+function hitungStreak(habit) {
+  let jumlah = 0;
+  const tanggal = new Date();
+  if (!habit.ceklis[kunciTanggal(tanggal)]) tanggal.setDate(tanggal.getDate() - 1);
+  while (habit.ceklis[kunciTanggal(tanggal)]) {
+    jumlah++;
+    tanggal.setDate(tanggal.getDate() - 1);
   }
-
-  simpanData();
-  render();
+  return jumlah;
 }
 
-/* ------------------- 7. RENDER (GAMBAR ULANG LAYAR) ------------------- */
+function habitAktifPada(tanggalKunci) {
+  return daftarHabit.filter((habit) => !habit.dibuatPada || habit.dibuatPada <= tanggalKunci);
+}
 
-// Fungsi utama: bangun ulang seluruh daftar kebiasaan dari data terbaru.
-// Pola "render ulang semuanya" paling gampang dipahami pemula:
-// data berubah -> panggil render() -> tampilan ikut berubah.
-function render() {
+function formatTanggal(tanggal, opsi = {}) {
+  return new Intl.DateTimeFormat("id-ID", opsi).format(tanggal);
+}
+
+function buatElemen(tag, kelas, teks) {
+  const elemen = document.createElement(tag);
+  if (kelas) elemen.className = kelas;
+  if (teks !== undefined) elemen.textContent = teks;
+  return elemen;
+}
+
+function gambarRiwayat(habit) {
+  const baris = buatElemen("div", "history-row");
+  baris.setAttribute("aria-label", `Riwayat tujuh hari untuk ${habit.nama}`);
+  baris.appendChild(buatElemen("span", "history-title", "7 hari"));
+
+  buatRentangMinggu().forEach((hari) => {
+    const tombol = buatElemen("button", "history-day", `${NAMA_HARI[hari.tanggal.getDay()]}\n${hari.tanggal.getDate()}`);
+    const sudah = Boolean(habit.ceklis[hari.kunci]);
+    tombol.type = "button";
+    tombol.classList.toggle("is-done", sudah);
+    tombol.classList.toggle("is-today", hari.hariIni);
+    tombol.setAttribute("aria-pressed", String(sudah));
+    tombol.setAttribute("aria-label", `${NAMA_HARI_PANJANG[hari.tanggal.getDay()]} ${formatTanggal(hari.tanggal, { day: "numeric", month: "long" })}: ${sudah ? "selesai" : "belum selesai"}. Klik untuk mengubah.`);
+    tombol.title = `${kunciTanggal(hari.tanggal)} · klik untuk mengubah`;
+    tombol.addEventListener("click", () => toggleCeklis(habit.id, hari.kunci));
+    baris.appendChild(tombol);
+  });
+  return baris;
+}
+
+function gambarDaftar() {
   const wadah = document.getElementById("daftar-habit");
-  const pesanKosong = document.getElementById("kosong");
-  const hariIni = kunciTanggal(new Date());
-
-  wadah.innerHTML = ""; // kosongkan dulu, lalu isi ulang dari data
-
-  // Tampilkan/sembunyikan pesan "belum ada kebiasaan"
-  pesanKosong.hidden = daftarHabit.length > 0;
+  const kosong = document.getElementById("pesan-kosong");
+  wadah.replaceChildren();
+  kosong.hidden = daftarHabit.length !== 0;
 
   daftarHabit.forEach((habit) => {
-    const kartu = document.createElement("div");
-    kartu.className = "kartu-habit";
+    const item = buatElemen("article", "task-item");
+    const sudahHariIni = Boolean(habit.ceklis[kunciTanggal(new Date())]);
+    item.classList.toggle("is-done", sudahHariIni);
+
+    const utama = buatElemen("div", "task-main");
+    const centang = document.createElement("input");
+    centang.type = "checkbox";
+    centang.className = "task-check";
+    centang.checked = sudahHariIni;
+    centang.setAttribute("aria-label", `Tandai ${habit.nama} selesai hari ini`);
+    centang.addEventListener("change", () => toggleCeklis(habit.id, kunciTanggal(new Date())));
+    utama.appendChild(centang);
+
+    const namaPembungkus = buatElemen("div", "task-name-wrap");
+    if (habit.emoji) namaPembungkus.appendChild(buatElemen("span", "task-icon", habit.emoji));
+    namaPembungkus.appendChild(buatElemen("span", "task-name", habit.nama));
+    utama.appendChild(namaPembungkus);
 
     const streak = hitungStreak(habit);
+    if (streak > 0) utama.appendChild(buatElemen("span", "streak-tag", `Streak ${streak}h`));
 
-    // --- Baris atas: emoji, nama, tombol hapus ---
-    const atas = document.createElement("div");
-    atas.className = "habit-atas";
-    atas.innerHTML = `
-      <span class="emoji">${habit.emoji}</span>
-      <span class="nama">${escapeHTML(habit.nama)}</span>
-    `;
+    const hapus = buatElemen("button", "delete-button", "Hapus");
+    hapus.type = "button";
+    hapus.setAttribute("aria-label", `Hapus kebiasaan ${habit.nama}`);
+    hapus.addEventListener("click", () => hapusHabit(habit.id));
+    utama.appendChild(hapus);
 
-    const tombolHapus = document.createElement("button");
-    tombolHapus.className = "tombol hapus";
-    tombolHapus.textContent = "Hapus";
-    tombolHapus.addEventListener("click", () => hapusHabit(habit.id));
-    atas.appendChild(tombolHapus);
-    kartu.appendChild(atas);
-
-    // --- Label streak (pink kalau ada streak, abu-abu kalau belum) ---
-    const labelStreak = document.createElement("div");
-    labelStreak.className = "streak";
-    if (streak > 0) {
-      labelStreak.textContent = `${streak} hari berturut-turut`;
-    } else {
-      labelStreak.textContent = "Belum ada streak, mulai hari ini";
-      labelStreak.classList.add("netral");
-    }
-    kartu.appendChild(labelStreak);
-
-    // --- Centang hari ini ---
-    const barisCeklis = document.createElement("label");
-    barisCeklis.className = "baris-ceklis";
-
-    const kotak = document.createElement("input");
-    kotak.type = "checkbox";
-    kotak.className = "ceklis";
-    kotak.checked = Boolean(habit.ceklis[hariIni]);
-    kotak.addEventListener("change", () => toggleCeklis(habit.id, hariIni));
-
-    const teksCeklis = document.createElement("span");
-    teksCeklis.className = "teks-ceklis";
-    teksCeklis.textContent = "Sudah dikerjakan hari ini";
-
-    barisCeklis.appendChild(kotak);
-    barisCeklis.appendChild(teksCeklis);
-    kartu.appendChild(barisCeklis);
-
-    // --- Grid 7 hari terakhir ---
-    const grid = document.createElement("div");
-    grid.className = "grid-hari";
-
-    tujuhHariTerakhir().forEach((hari) => {
-      const kotakHari = document.createElement("button");
-      kotakHari.type = "button";
-      kotakHari.className = "kotak-hari";
-      if (habit.ceklis[hari.kunci]) kotakHari.classList.add("terisi");
-      if (hari.adalahHariIni) kotakHari.classList.add("hari-ini");
-
-      const huruf = document.createElement("span");
-      huruf.className = "huruf";
-      huruf.textContent = HARI_SINGKAT[hari.tanggal.getDay()];
-
-      const angka = document.createElement("span");
-      angka.className = "angka";
-      angka.textContent = hari.tanggal.getDate();
-
-      kotakHari.appendChild(huruf);
-      kotakHari.appendChild(angka);
-      kotakHari.title = hari.kunci; // tanggal lengkap muncul saat kotak di-hover
-      kotakHari.addEventListener("click", () => toggleCeklis(habit.id, hari.kunci));
-
-      grid.appendChild(kotakHari);
-    });
-
-    kartu.appendChild(grid);
-    wadah.appendChild(kartu);
+    item.appendChild(utama);
+    item.appendChild(gambarRiwayat(habit));
+    wadah.appendChild(item);
   });
 }
 
-/* ------------------- 8. MULAI APLIKASI ------------------- */
+function gambarGrafik() {
+  const wadah = document.getElementById("grafik-mingguan");
+  wadah.replaceChildren();
+  const rentang = buatRentangMinggu();
 
-// Pasang "pendengar" event form, bangun pilihan emoji,
-// lalu gambar isi halaman pertama kali.
-document.getElementById("form-habit").addEventListener("submit", handleSubmit);
-bangunPilihEmoji();
+  rentang.forEach((hari) => {
+    const aktif = habitAktifPada(hari.kunci);
+    const selesai = aktif.filter((habit) => Boolean(habit.ceklis[hari.kunci])).length;
+    const persentase = aktif.length ? Math.round((selesai / aktif.length) * 100) : 0;
+
+    const kolom = buatElemen("div", `chart-day${hari.hariIni ? " today" : ""}`);
+    const angka = buatElemen("span", "chart-number", String(selesai));
+    const track = buatElemen("div", "chart-bar-track");
+    const batang = buatElemen("span", "chart-bar");
+    batang.style.height = `${persentase ? Math.max(8, persentase) : 3}%`;
+    track.appendChild(batang);
+    const label = buatElemen("span", "chart-label", NAMA_HARI[hari.tanggal.getDay()]);
+    kolom.setAttribute("aria-label", `${NAMA_HARI_PANJANG[hari.tanggal.getDay()]}, ${selesai} dari ${aktif.length} rencana selesai`);
+    kolom.title = `${formatTanggal(hari.tanggal, { day: "numeric", month: "short" })}: ${selesai}/${aktif.length} selesai`;
+    kolom.append(angka, track, label);
+    wadah.appendChild(kolom);
+  });
+}
+
+function gambarRingkasan() {
+  const hariIni = kunciTanggal(new Date());
+  const selesai = daftarHabit.filter((habit) => Boolean(habit.ceklis[hariIni])).length;
+  const total = daftarHabit.length;
+  const persen = total ? Math.round((selesai / total) * 100) : 0;
+  const progres = document.getElementById("progress-track");
+
+  document.getElementById("tanggal-header").textContent = formatTanggal(new Date(), { weekday: "long", day: "numeric", month: "long" });
+  document.getElementById("tanggal-hari-ini").textContent = formatTanggal(new Date(), { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  document.getElementById("persen-hari-ini").textContent = `${persen}%`;
+  document.getElementById("stat-selesai").textContent = `${selesai}/${total}`;
+  document.getElementById("stat-total").textContent = String(total);
+  document.getElementById("stat-streak").textContent = `${daftarHabit.reduce((tertinggi, h) => Math.max(tertinggi, hitungStreak(h)), 0)} hari`;
+  document.getElementById("jumlah-rencana").textContent = `${total} ${total === 1 ? "item" : "item"}`;
+  document.getElementById("teks-progres").textContent = total ? `${selesai} dari ${total} rencana selesai` : "Tambahkan kebiasaan untuk mulai menyusun hari.";
+  progres.setAttribute("aria-valuenow", String(persen));
+  document.getElementById("progress-fill").style.width = `${persen}%`;
+}
+
+function render() {
+  gambarRingkasan();
+  gambarDaftar();
+  gambarGrafik();
+}
+
+function toggleCeklis(id, tanggalKunci) {
+  const habit = daftarHabit.find((item) => item.id === id);
+  if (!habit) return;
+  if (habit.ceklis[tanggalKunci]) delete habit.ceklis[tanggalKunci];
+  else habit.ceklis[tanggalKunci] = true;
+  simpanData();
+  render();
+}
+
+function hapusHabit(id) {
+  const habit = daftarHabit.find((item) => item.id === id);
+  if (!habit) return;
+  if (!confirm(`Hapus "${habit.nama}" beserta seluruh riwayatnya?`)) return;
+  daftarHabit = daftarHabit.filter((item) => item.id !== id);
+  simpanData();
+  render();
+}
+
+document.getElementById("form-habit").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const nama = document.getElementById("input-nama").value.trim();
+  const emoji = document.getElementById("input-ikon").value.trim();
+  if (!nama) return;
+  daftarHabit.push({
+    id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+    nama,
+    emoji,
+    dibuatPada: kunciTanggal(new Date()),
+    ceklis: {},
+  });
+  simpanData();
+  render();
+  event.currentTarget.reset();
+  document.getElementById("input-nama").focus();
+});
+
 render();
