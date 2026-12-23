@@ -30,6 +30,9 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: '.'
+      # Beri GitHub waktu singkat untuk memublikasikan metadata artefak Pages.
+      - name: Tunggu sinkronisasi artefak Pages
+        run: sleep 15
       - name: Deploy ke GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
