@@ -4,6 +4,8 @@ Web app sederhana untuk melacak kebiasaan harian (habit tracking). Dibuat dengan
 
 > Proyek ke-2 latihan vibe coding. Proyek pertama: [catatan-transaksi](https://github.com/quyrazaramdani-arch/catatan-transaksi).
 
+Live: https://quyrazaramdani-arch.github.io/habit-tracker/
+
 ## Fitur
 
 - **Tambah kebiasaan** — isi nama, pilih emoji (opsional).
