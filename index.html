@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <!-- Supaya tampilan pas di layar HP -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Habit Tracker — Pelacak Kebiasaan</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="kontainer">
+    <!-- ===== BAGIAN ATAS: JUDUL ===== -->
+    <header class="kepala">
+      <h1>🔥 Habit Tracker</h1>
+      <p class="subjudul">Bangun kebiasaan baik, satu hari satu centang.</p>
+    </header>
+
+    <!-- ===== FORM TAMBAH KEBIASAAN ===== -->
+    <section class="kartu form-kartu">
+      <h2>➕ Tambah Kebiasaan</h2>
+
+      <form id="form-habit">
+        <!-- Input nama kebiasaan (wajib diisi) -->
+        <label for="input-nama">Nama kebiasaan</label>
+        <input
+          id="input-nama"
+          type="text"
+          placeholder="Contoh: Minum 8 gelas air"
+          maxlength="50"
+          autocomplete="off"
+          required
+        />
+
+        <!-- Pilihan emoji (opsional): tombol kecil, klik untuk pilih -->
+        <label>Emoji (opsional)</label>
+        <div id="pilih-emoji" class="baris-pilihan">
+          <!-- Tombol emoji dibuat otomatis oleh script.js -->
+        </div>
+
+        <!-- Pilihan warna (opsional): kotak warna kecil -->
+        <label>Warna (opsional)</label>
+        <div id="pilih-warna" class="baris-pilihan">
+          <!-- Tombol warna dibuat otomatis oleh script.js -->
+        </div>
+
+        <button type="submit" class="tombol utama">Simpan kebiasaan</button>
+      </form>
+    </section>
+
+    <!-- ===== DAFTAR KEBIASAAN ===== -->
+    <section class="kartu">
+      <h2>📋 Kebiasaanku</h2>
+      <p class="petunjuk">Centang hari ini di tiap kartu. Kotak kecil di bawahnya = 7 hari terakhir (bisa diklik untuk mengubah catatan lama).</p>
+
+      <!-- Tempat daftar kebiasaan diisi oleh script.js -->
+      <div id="daftar-habit"></div>
+
+      <!-- Muncul kalau belum ada kebiasaan sama sekali -->
+      <p id="kosong" class="pesan-kosong" hidden>
+        Belum ada kebiasaan. Tambahkan yang pertama di atas! 🌱
+      </p>
+    </section>
+
+    <footer class="kaki">
+      <p>Data disimpan di browser kamu (localStorage), nggak dikirim ke mana-mana.</p>
+    </footer>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
