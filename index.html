@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#ffffff" />
-  <meta name="description" content="Planner kebiasaan harian dengan daftar tugas, streak, dan grafik mingguan." />
+  <meta name="description" content="Planner kebiasaan harian dengan daftar tugas, progres, dan grafik mingguan." />
   <title>Habit Planner</title>
-  <link rel="stylesheet" href="style.css?v=3" />
+  <link rel="stylesheet" href="style.css?v=4" />
 </head>
 <body>
   <div class="app-shell">
@@ -58,12 +58,10 @@
             </div>
             <span id="jumlah-rencana" class="count-pill">0 item</span>
           </div>
-
           <div id="progress-track" class="progress-track" role="progressbar" aria-label="Progres rencana hari ini" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
             <span id="progress-fill" class="progress-fill"></span>
           </div>
           <p id="teks-progres" class="progress-caption">Tambahkan kebiasaan untuk mulai menyusun hari.</p>
-
           <div id="daftar-habit" class="task-list"></div>
           <div id="pesan-kosong" class="empty-state" hidden>
             <p class="empty-title">Belum ada rencana</p>
@@ -98,8 +96,6 @@
             <form id="form-habit">
               <label for="input-nama">Nama kebiasaan</label>
               <input id="input-nama" name="nama" type="text" maxlength="50" placeholder="Contoh: Jalan kaki 20 menit" autocomplete="off" required />
-              <label for="input-ikon">Ikon emoji <span class="optional">opsional</span></label>
-              <input id="input-ikon" name="ikon" type="text" maxlength="8" placeholder="Contoh: 📖" autocomplete="off" />
               <button type="submit" class="button-primary">Tambah ke rencana</button>
             </form>
             <p class="privacy-note">Rencanamu tersimpan di browser ini saja.</p>
@@ -113,6 +109,6 @@
       <span>Data tersimpan otomatis di perangkat ini</span>
     </footer>
   </div>
-  <script src="script.js?v=3"></script>
+  <script src="script.js?v=4"></script>
 </body>
 </html>

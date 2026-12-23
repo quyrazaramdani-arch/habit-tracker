@@ -1,59 +1,38 @@
-# Habit Tracker — Pelacak Kebiasaan
+# Habit Planner — Pelacak Kebiasaan
 
-Web app sederhana untuk melacak kebiasaan harian (habit tracking). Dibuat dengan **HTML, CSS, dan JavaScript murni** — tanpa framework, tanpa library eksternal, jadi ringan dan tetap jalan walau offline.
+Web app ringan untuk menyusun rutinitas harian. Dibuat dengan **HTML, CSS, dan JavaScript murni**, tanpa framework atau library eksternal.
 
-> Proyek ke-2 latihan vibe coding. Proyek pertama: [catatan-transaksi](https://github.com/quyrazaramdani-arch/catatan-transaksi).
-
-Live: https://quyrazaramdani-arch.github.io/habit-tracker/
+Proyek ke-2 latihan vibe coding. Proyek pertama: [catatan-transaksi](https://github.com/quyrazaramdani-arch/catatan-transaksi).
 
 ## Fitur
 
-- **Tambah kebiasaan** — isi nama, pilih emoji (opsional).
-- **Checklist harian** — centang kotak "sudah dikerjakan hari ini" di tiap kebiasaan.
-- **Streak otomatis** — hitungan berapa hari berturut-turut kebiasaan dicentang.
-- **Riwayat 7 hari** — grid kotak 7 hari terakhir per kebiasaan; kotaknya bisa diklik untuk mengubah catatan hari-hari lalu.
-- **Hapus dengan konfirmasi** — kebiasaan tidak langsung hilang, ada dialog konfirmasi dulu.
-- **Data di localStorage** — semuanya tersimpan di browser sendiri, tidak dikirim ke server mana pun.
-
-Desain memakai palet tiga warna: putih sebagai dasar, biru cerah untuk aksi utama, dan pink cerah sebagai aksen.
+- **Planner harian** dengan daftar kebiasaan yang bisa dicentang.
+- **Ringkasan progres**: jumlah tugas selesai, kebiasaan aktif, persentase progres, dan streak terpanjang.
+- **Grafik mingguan** untuk melihat jumlah kebiasaan selesai per hari.
+- **Riwayat 7 hari** pada setiap kebiasaan, kotaknya bisa diklik untuk memperbarui catatan.
+- **Tambah dan hapus kebiasaan**, dengan konfirmasi sebelum menghapus.
+- **Penyimpanan lokal** lewat localStorage. Data tetap di browser/perangkat dan tidak dikirim ke server.
+- **Tampilan responsif** untuk desktop dan HP, tanpa stiker atau emoji dekoratif.
 
 ## Cara Menjalankan
 
-Paling gampang: buka langsung halaman live di **https://quyrazaramdani-arch.github.io/habit-tracker/**
+Buka aplikasi live: **https://quyrazaramdani-arch.github.io/habit-tracker/**
 
-Kalau mau menjalankan di komputer sendiri:
+Atau unduh/clone repo ini lalu buka `index.html` di browser:
 
-1. Download atau clone repo ini:
-   ```bash
-   git clone https://github.com/quyrazaramdani-arch/habit-tracker.git
-   cd habit-tracker
-   ```
-2. Buka file `index.html` di browser (dobel-klik saja, tidak perlu server).
-
-Data yang kamu masukkan tersimpan di browser yang dipakai. Kalau ganti browser atau hapus data browser, datanya ikut hilang.
-
-## Cara Deploy (GitHub Pages)
-
-Repo ini ter-deploy otomatis ke GitHub Pages setiap ada commit baru di branch `main`, memakai GitHub Actions (file: `.github/workflows/pages.yml`).
-
-Kalau ingin menyalin pola ini ke repo lain:
-
-1. Buat folder `.github/workflows/` di repo, lalu salin `pages.yml` dari repo ini.
-2. Aktifkan Pages sekali saja: **Settings → Pages → Build and deployment → Source: GitHub Actions** (langkah ini hanya bisa dilakukan pemilik repo).
-3. Selesai — setiap push ke `main` akan otomatis membangun dan men-deploy situs dalam 1–2 menit.
-
-## Struktur Proyek
-
-```
-habit-tracker/
-├── index.html                  → struktur halaman
-├── style.css                   → tampilan (CSS murni)
-├── script.js                   → logika aplikasi (JS murni)
-└── .github/
-    └── workflows/
-        └── pages.yml           → deploy otomatis ke GitHub Pages
+```bash
+git clone https://github.com/quyrazaramdani-arch/habit-tracker.git
+cd habit-tracker
 ```
 
-## Lisensi
+Data tersimpan di browser yang digunakan. Data tidak otomatis ikut pindah bila berganti browser/perangkat atau menghapus data browser.
 
-Bebas dipakai dan dimodifikasi untuk belajar.
+## Cara Deploy
+
+Repo ini memakai GitHub Pages melalui GitHub Actions. Workflow berada di `.github/workflows/pages.yml` dan otomatis berjalan setiap ada perubahan di branch `main`.
+
+Untuk mengaktifkan pola yang sama di repo lain:
+
+1. Salin workflow `pages.yml` ke folder `.github/workflows/`.
+2. Di pengaturan repo, buka **Settings → Pages → Build and deployment** lalu atur **Source: GitHub Actions**.
+3. Setelah itu, perubahan yang masuk ke `main` akan otomatis di-deploy.
